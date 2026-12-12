@@ -64,7 +64,6 @@ export default function App() {
     'la-liga': 'll-barcelona',
     'serie-a': 'sa-lazio',
     'ligue-1': 'l1-psg',
-    'hungarian-nb1': 'nb1-ferencvaros',
     'champions-league': 'ucl-liverpool',
   });
 
@@ -76,7 +75,6 @@ export default function App() {
     'la-liga': ['ll-barcelona', 'll-real-madrid', 'll-atletico'],
     'serie-a': ['sa-lazio', 'sa-inter', 'sa-roma'],
     'ligue-1': ['l1-psg', 'l1-marseille', 'l1-monaco'],
-    'hungarian-nb1': ['nb1-ferencvaros', 'nb1-debrecen', 'nb1-gyor'],
     'champions-league': ['ucl-liverpool', 'ucl-real-madrid', 'ucl-bayern'],
   });
 

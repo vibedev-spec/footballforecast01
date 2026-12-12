@@ -248,37 +248,69 @@ export function analyzeFixture(
 
   const leagueRows = getCompetitionAggregates(fixture.competitionId, timeframe, 'all');
   const leagueAvg = computeLeagueAverages(leagueRows);
-  const avgTeamGoals = Math.max(1.1, leagueAvg.avgGoalsPerMatch / 2);
+  const leagueHomeRows = getCompetitionAggregates(fixture.competitionId, timeframe, 'home');
+  const leagueAwayRows = getCompetitionAggregates(fixture.competitionId, timeframe, 'away');
+  const leagueHomeAvg = computeLeagueAverages(leagueHomeRows);
+  const leagueAwayAvg = computeLeagueAverages(leagueAwayRows);
+
+  const avgTeamGoals = Math.max(1.05, leagueAvg.avgGoalsPerMatch / 2);
+  const avgHomeGoals = Math.max(
+    1.1,
+    leagueHomeAvg.avgGoalsPerMatch > 0
+      ? leagueHomeAvg.avgGoalsPerMatch / 2
+      : avgTeamGoals * 1.12
+  );
+  const avgAwayGoals = Math.max(
+    0.95,
+    leagueAwayAvg.avgGoalsPerMatch > 0
+      ? leagueAwayAvg.avgGoalsPerMatch / 2
+      : avgTeamGoals * 0.88
+  );
 
   // Use weighted venue splits for predictive Poisson model
   const hRates = getWeightedRates(homeTeam, 'home');
   const aRates = getWeightedRates(awayTeam, 'away');
 
-  // If user selected a single season explicitly, tilt weight toward that season for display/model alignment
+  // If user selected a single season explicitly, use a stabilized blend of that season's venue rate and overall rate
   const singleSeasonOverride =
     timeframe === '2026/27' || timeframe === '2025/26' || timeframe === '2024/25'
       ? timeframe
       : null;
 
-  const hGF = singleSeasonOverride
-    ? homeTeam.seasons[singleSeasonOverride].home.goalsFor /
-      Math.max(1, homeTeam.seasons[singleSeasonOverride].home.matchesPlayed)
+  const hHomeSplit = singleSeasonOverride ? homeTeam.seasons[singleSeasonOverride].home : null;
+  const hTotalSplit = singleSeasonOverride ? homeTeam.seasons[singleSeasonOverride].total : null;
+  const aAwaySplit = singleSeasonOverride ? awayTeam.seasons[singleSeasonOverride].away : null;
+  const aTotalSplit = singleSeasonOverride ? awayTeam.seasons[singleSeasonOverride].total : null;
+
+  // Regress small single-season venue samples gently (4 prior average matches) to prevent extreme early-season skew
+  const priorWeight = 4;
+  const hGF = singleSeasonOverride && hHomeSplit && hTotalSplit
+    ? (hHomeSplit.goalsFor + priorWeight * avgHomeGoals) /
+      (Math.max(1, hHomeSplit.matchesPlayed) + priorWeight)
     : hRates.gf;
-  const hGA = singleSeasonOverride
-    ? homeTeam.seasons[singleSeasonOverride].home.goalsAgainst /
-      Math.max(1, homeTeam.seasons[singleSeasonOverride].home.matchesPlayed)
+  const hGA = singleSeasonOverride && hHomeSplit && hTotalSplit
+    ? (hHomeSplit.goalsAgainst + priorWeight * avgAwayGoals) /
+      (Math.max(1, hHomeSplit.matchesPlayed) + priorWeight)
     : hRates.ga;
-  const aGF = singleSeasonOverride
-    ? awayTeam.seasons[singleSeasonOverride].away.goalsFor /
-      Math.max(1, awayTeam.seasons[singleSeasonOverride].away.matchesPlayed)
+  const aGF = singleSeasonOverride && aAwaySplit && aTotalSplit
+    ? (aAwaySplit.goalsFor + priorWeight * avgAwayGoals) /
+      (Math.max(1, aAwaySplit.matchesPlayed) + priorWeight)
     : aRates.gf;
-  const aGA = singleSeasonOverride
-    ? awayTeam.seasons[singleSeasonOverride].away.goalsAgainst /
-      Math.max(1, awayTeam.seasons[singleSeasonOverride].away.matchesPlayed)
+  const aGA = singleSeasonOverride && aAwaySplit && aTotalSplit
+    ? (aAwaySplit.goalsAgainst + priorWeight * avgHomeGoals) /
+      (Math.max(1, aAwaySplit.matchesPlayed) + priorWeight)
     : aRates.ga;
 
-  const lambdaHome = clamp((hGF / avgTeamGoals) * (aGA / avgTeamGoals) * avgTeamGoals * 1.08, 0.45, 3.35);
-  const lambdaAway = clamp((aGF / avgTeamGoals) * (hGA / avgTeamGoals) * avgTeamGoals * 0.94, 0.35, 2.85);
+  const lambdaHome = clamp(
+    (hGF / avgHomeGoals) * (aGA / avgHomeGoals) * avgHomeGoals,
+    0.45,
+    3.25
+  );
+  const lambdaAway = clamp(
+    (aGF / avgAwayGoals) * (hGA / avgAwayGoals) * avgAwayGoals,
+    0.35,
+    2.75
+  );
 
   let pHomeWin = 0;
   let pDraw = 0;

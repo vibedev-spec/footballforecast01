@@ -101,23 +101,6 @@ const TEAM_ALIASES: Record<string, string> = {
   'troyes': 'estac troyes',
   'angers': 'angers sco',
   'le havre': 'le havre ac',
-  'ferencvaros': 'ferencvarosi tc',
-  'ftc': 'ferencvarosi tc',
-  'debrecen': 'debreceni vsc',
-  'dvsc': 'debreceni vsc',
-  'gyor': 'eto gyor',
-  'gyori eto': 'eto gyor',
-  'eto gyor': 'eto gyor',
-  'puskas akademia': 'puskas akademia',
-  'ujpest': 'ujpest',
-  'paks': 'paksi',
-  'honved': 'kispest honved',
-  'budapest honved': 'kispest honved',
-  'kisvarda': 'kisvarda',
-  'zalaegerszeg': 'zalaegerszegi te',
-  'zte': 'zalaegerszegi te',
-  'nyiregyhaza': 'nyiregyhaza spartacus',
-  'mtk': 'mtk budapest',
 };
 
 function matchTeamId(rawName: string, competitionId: CompetitionId): string | null {

@@ -4,7 +4,6 @@ export type CompetitionId =
   | 'la-liga'
   | 'serie-a'
   | 'ligue-1'
-  | 'hungarian-nb1'
   | 'champions-league';
 
 export type SeasonId = '2026/27' | '2025/26' | '2024/25';
