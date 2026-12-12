@@ -34,7 +34,7 @@ const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'trends', label: 'Team Trends' },
   { id: 'comparison', label: 'Comparison' },
-  { id: 'fixtures', label: 'Next 3 Days' },
+  { id: 'fixtures', label: 'Next 2 Days' },
   { id: 'newsletter', label: 'Daily Email' },
 ];
 
@@ -62,6 +62,9 @@ export default function App() {
     'premier-league': 'pl-arsenal',
     'bundesliga-1': 'bl-bayern',
     'la-liga': 'll-barcelona',
+    'serie-a': 'sa-lazio',
+    'ligue-1': 'l1-psg',
+    'hungarian-nb1': 'nb1-ferencvaros',
     'champions-league': 'ucl-liverpool',
   });
 
@@ -71,6 +74,9 @@ export default function App() {
     'premier-league': ['pl-arsenal', 'pl-liverpool', 'pl-man-city'],
     'bundesliga-1': ['bl-bayern', 'bl-leverkusen', 'bl-dortmund'],
     'la-liga': ['ll-barcelona', 'll-real-madrid', 'll-atletico'],
+    'serie-a': ['sa-lazio', 'sa-inter', 'sa-roma'],
+    'ligue-1': ['l1-psg', 'l1-marseille', 'l1-monaco'],
+    'hungarian-nb1': ['nb1-ferencvaros', 'nb1-debrecen', 'nb1-gyor'],
     'champions-league': ['ucl-liverpool', 'ucl-real-madrid', 'ucl-bayern'],
   });
 
@@ -120,7 +126,7 @@ export default function App() {
             }}
             className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
           >
-            PitchLedger
+            ScoreForecast
           </a>
 
           <nav
@@ -325,7 +331,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>
-            PitchLedger · Multi-Season Betting Statistics (2024/25 – 2026/27)
+            ScoreForecast · Multi-Season Betting Statistics (2024/25 – 2026/27)
           </span>
           <span>
             For statistical research &amp; analytical modeling only.

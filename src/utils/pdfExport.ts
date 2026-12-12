@@ -28,7 +28,7 @@ function addReportHeader(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
-  doc.text('PitchLedger', 14, 16);
+  doc.text('ScoreForecast', 14, 16);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -66,7 +66,7 @@ export function exportCompetitionPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
-  doc.text('PitchLedger', 14, 15);
+  doc.text('ScoreForecast', 14, 15);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -149,17 +149,19 @@ export function exportCompetitionPdf(
   });
 
   if (fixtures.length > 0) {
+    const sortedDates = [...fixtures].map((f) => f.fixture.dateISO).sort();
+    const dateRangeLabel = `${sortedDates[0]} to ${sortedDates[sortedDates.length - 1]}`;
     doc.addPage('a4', 'landscape');
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(13);
     doc.setTextColor(15, 23, 42);
-    doc.text(`${competition.name} — Next 3 Days Fixture Probability Analysis`, 14, 18);
+    doc.text(`${competition.name} — Next 2 Days Fixture Probability Analysis`, 14, 18);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9);
     doc.setTextColor(71, 85, 105);
     doc.text(
-      `Fixtures Dec 12–14, 2026  |  Model Basis: ${getTimeframeLabel(timeframe)}`,
+      `Fixtures ${dateRangeLabel}  |  Model Basis: ${getTimeframeLabel(timeframe)}`,
       14,
       24
     );
@@ -213,7 +215,7 @@ export function exportCompetitionPdf(
     });
   }
 
-  doc.save(`PitchLedger_${competition.id}_${timeframe}.pdf`);
+  doc.save(`ScoreForecast_${competition.id}_${timeframe}.pdf`);
 }
 
 export function exportTeamPdf(
@@ -337,7 +339,7 @@ export function exportTeamPdf(
     margin: { left: 14, right: 14 },
   });
 
-  doc.save(`PitchLedger_${team.id}_3Season_Report.pdf`);
+  doc.save(`ScoreForecast_${team.id}_3Season_Report.pdf`);
 }
 
 export function exportFixturesPdf(
@@ -349,7 +351,7 @@ export function exportFixturesPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.setTextColor(15, 23, 42);
-  doc.text('PitchLedger', 14, 15);
+  doc.text('ScoreForecast', 14, 15);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -363,13 +365,19 @@ export function exportFixturesPdf(
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(13);
   doc.setTextColor(15, 23, 42);
-  doc.text(`${competition.name} — 3-Day Fixture Probability Report`, 14, 27);
+  doc.text(`${competition.name} — 2-Day Fixture Probability Report`, 14, 27);
+
+  const sortedDates = [...fixtures].map((f) => f.fixture.dateISO).sort();
+  const dateRangeLabel =
+    sortedDates.length > 0
+      ? `${sortedDates[0]} to ${sortedDates[sortedDates.length - 1]}`
+      : 'Next 48 Hours';
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(71, 85, 105);
   doc.text(
-    `Schedule Window: Dec 12–14, 2026  |  Statistical Basis: ${getTimeframeLabel(timeframe)}`,
+    `Schedule Window: ${dateRangeLabel}  |  Statistical Basis: ${getTimeframeLabel(timeframe)}`,
     14,
     33
   );
@@ -422,5 +430,5 @@ export function exportFixturesPdf(
     margin: { left: 14, right: 14 },
   });
 
-  doc.save(`PitchLedger_${competition.id}_3Day_Fixtures.pdf`);
+  doc.save(`ScoreForecast_${competition.id}_2Day_Fixtures.pdf`);
 }

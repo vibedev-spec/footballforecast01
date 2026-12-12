@@ -1,6 +1,7 @@
 import { COMPETITIONS, UPCOMING_FIXTURES } from '../data/footballData.ts';
-import type { CompetitionId, FixtureAnalysis } from '../types/football.ts';
+import type { CompetitionId, FixtureAnalysis, UpcomingFixture } from '../types/football.ts';
 import { analyzeFixture, formatOdds } from '../utils/analytics.ts';
+import { getFixturesForNext2Days } from './liveFixtures.ts';
 
 export interface DigestHighlight {
   label: string;
@@ -46,9 +47,28 @@ export function formatCetNow(): string {
   }).format(new Date());
 }
 
-export function build72HourDigest(
+export async function build48HourDigestAsync(
   competitions: CompetitionId[],
   unsubscribeUrl?: string
+): Promise<DigestPayload> {
+  const fixturesMap: Partial<Record<CompetitionId, UpcomingFixture[]>> = {};
+  await Promise.all(
+    competitions.map(async (compId) => {
+      try {
+        const res = await getFixturesForNext2Days(compId, false);
+        fixturesMap[compId] = res.fixtures;
+      } catch {
+        fixturesMap[compId] = UPCOMING_FIXTURES.filter((f) => f.competitionId === compId);
+      }
+    })
+  );
+  return build48HourDigest(competitions, unsubscribeUrl, fixturesMap);
+}
+
+export function build48HourDigest(
+  competitions: CompetitionId[],
+  unsubscribeUrl?: string,
+  fixturesOverride?: Partial<Record<CompetitionId, UpcomingFixture[]>>
 ): DigestPayload {
   const allowedSet = new Set(competitions);
   const allAnalyses: FixtureAnalysis[] = [];
@@ -56,7 +76,10 @@ export function build72HourDigest(
 
   for (const comp of COMPETITIONS) {
     if (!allowedSet.has(comp.id)) continue;
-    const fixtures = UPCOMING_FIXTURES.filter((f) => f.competitionId === comp.id)
+    const rawFixtures =
+      fixturesOverride?.[comp.id] ??
+      UPCOMING_FIXTURES.filter((f) => f.competitionId === comp.id);
+    const fixtures = rawFixtures
       .map((f) => analyzeFixture(f, 'all-3-seasons'))
       .filter((a): a is FixtureAnalysis => Boolean(a));
 
@@ -151,7 +174,7 @@ export function build72HourDigest(
   }
 
   const cetDateLabel = formatCetNow();
-  const subject = `PitchLedger 72-Hour Forecast Report (${allAnalyses.length} Fixtures) — ${cetDateLabel} CET`;
+  const subject = `ScoreForecast 48-Hour Forecast Report (${allAnalyses.length} Fixtures) — ${cetDateLabel} CET`;
 
   const highlightRowsHtml = highlights
     .map(
@@ -211,11 +234,11 @@ export function build72HourDigest(
     <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
       <div style="max-width:780px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:8px;padding:24px;">
         <div style="border-bottom:1px solid #e2e8f0;padding-bottom:16px;margin-bottom:20px;">
-          <div style="font-size:18px;font-weight:700;color:#0f172a;">PitchLedger Daily 72-Hour Forecast</div>
+          <div style="font-size:18px;font-weight:700;color:#0f172a;">ScoreForecast Daily 48-Hour Forecast</div>
           <div style="font-size:12px;color:#64748b;margin-top:4px;">Dispatch Time: ${escapeHtml(cetDateLabel)} CET · ${allAnalyses.length} Upcoming Fixtures Analyzed (3-Season Weighted Poisson Model)</div>
         </div>
 
-        <h3 style="margin:0 0 8px 0;font-size:14px;color:#0f172a;">Key 72-Hour Highlights</h3>
+        <h3 style="margin:0 0 8px 0;font-size:14px;color:#0f172a;">Key 48-Hour Highlights</h3>
         <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border:1px solid #e2e8f0;margin-bottom:20px;">
           <tbody>${highlightRowsHtml}</tbody>
         </table>
@@ -231,7 +254,7 @@ export function build72HourDigest(
   </html>`;
 
   const textLines: string[] = [
-    `PitchLedger Daily 72-Hour Forecast (${cetDateLabel} CET)`,
+    `ScoreForecast Daily 48-Hour Forecast (${cetDateLabel} CET)`,
     `Fixtures analyzed: ${allAnalyses.length}`,
     '',
     'KEY HIGHLIGHTS:',

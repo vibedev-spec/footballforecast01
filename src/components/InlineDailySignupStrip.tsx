@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, Send } from 'lucide-react';
+import { COMPETITIONS } from '../data/footballData';
 import type { CompetitionId } from '../types/football';
 
 interface InlineDailySignupStripProps {
@@ -29,7 +30,7 @@ export const InlineDailySignupStrip: React.FC<InlineDailySignupStripProps> = ({
       const competitions: CompetitionId[] =
         scope === 'active'
           ? [activeCompetitionId]
-          : ['premier-league', 'bundesliga-1', 'la-liga', 'champions-league'];
+          : COMPETITIONS.map((c) => c.id);
 
       const res = await fetch('/api/newsletter/subscribe', {
         method: 'POST',
@@ -81,7 +82,7 @@ export const InlineDailySignupStrip: React.FC<InlineDailySignupStripProps> = ({
             <span>Daily 07:00 AM CET Automated Dispatch</span>
           </div>
           <h2 className="text-base font-semibold text-slate-900">
-            Get the 72-Hour Match Forecast on Email Every Morning
+            Get the 48-Hour Match Forecast on Email Every Morning
           </h2>
           <p className="text-xs text-slate-500">
             Includes Win-Draw-Lose, Clean Sheet, BTTS, Score in Both Halves, and 4.5+ Goals probabilities for upcoming matches.{' '}
@@ -105,7 +106,7 @@ export const InlineDailySignupStrip: React.FC<InlineDailySignupStripProps> = ({
             onChange={(e) => setScope(e.target.value as 'all' | 'active')}
             className="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-md text-slate-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20 focus:border-teal-600"
           >
-            <option value="all">All 4 Competitions</option>
+            <option value="all">All {COMPETITIONS.length} Competitions</option>
             <option value="active">{activeCompetitionName} Only</option>
           </select>
 

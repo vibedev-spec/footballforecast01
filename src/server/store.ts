@@ -38,6 +38,9 @@ const VALID_COMPETITIONS: CompetitionId[] = [
   'premier-league',
   'bundesliga-1',
   'la-liga',
+  'serie-a',
+  'ligue-1',
+  'hungarian-nb1',
   'champions-league',
 ];
 

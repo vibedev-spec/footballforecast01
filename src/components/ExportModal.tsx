@@ -79,7 +79,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                 Full Competition &amp; Fixtures Report
               </div>
               <div className="text-xs text-slate-500 mt-0.5">
-                All {teams.length} clubs across 6 betting markets plus the 3-day fixture probability sheet.
+                All {teams.length} clubs across 6 betting markets plus the 2-day fixture probability sheet.
               </div>
             </div>
             <button
@@ -120,7 +120,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
           <div className="border border-slate-200 rounded-md p-4 flex items-center justify-between gap-4">
             <div>
               <div className="text-sm font-semibold text-slate-900">
-                Next 3 Days Match Probabilities
+                Next 2 Days Match Probabilities
               </div>
               <div className="text-xs text-slate-500 mt-0.5">
                 {fixtures.length} upcoming fixtures with 1X2, Clean Sheet, BTTS, 4.5+ Goals &amp; Both Halves odds.

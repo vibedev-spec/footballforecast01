@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { build72HourDigest, formatCetNow } from './digest.ts';
+import { build48HourDigestAsync, formatCetNow } from './digest.ts';
 import {
   appendDispatchLog,
   type DispatchLogEntry,
@@ -58,13 +58,13 @@ export async function sendForecastToSubscriber(
 
   const baseUrl = getAppBaseUrl();
   const unsubscribeUrl = `${baseUrl}/api/newsletter/unsubscribe?token=${subscriber.unsubscribeToken}`;
-  const digest = build72HourDigest(subscriber.competitions, unsubscribeUrl);
+  const digest = await build48HourDigestAsync(subscriber.competitions, unsubscribeUrl);
   const sender = process.env.SMTP_USER!.trim();
 
   try {
     const transporter = createTransporter();
     await transporter.sendMail({
-      from: `"PitchLedger Analytics" <${sender}>`,
+      from: `"ScoreForecast Analytics" <${sender}>`,
       to: subscriber.email,
       subject: digest.subject,
       text: digest.text,
@@ -79,7 +79,7 @@ export async function sendForecastToSubscriber(
         recipientCount: 1,
         sentCount: 1,
         status: 'sent',
-        message: 'Sent welcome 72-hour forecast to new subscriber.',
+        message: 'Sent welcome 48-hour forecast to new subscriber.',
       });
     }
     return { ok: true };
@@ -141,10 +141,10 @@ export async function dispatchForecastToAllSubscribers(
 
   for (const sub of subscribers) {
     const unsubUrl = `${baseUrl}/api/newsletter/unsubscribe?token=${sub.unsubscribeToken}`;
-    const digest = build72HourDigest(sub.competitions, unsubUrl);
+    const digest = await build48HourDigestAsync(sub.competitions, unsubUrl);
     try {
       await transporter.sendMail({
-        from: `"PitchLedger Analytics" <${sender}>`,
+        from: `"ScoreForecast Analytics" <${sender}>`,
         to: sub.email,
         subject: digest.subject,
         text: digest.text,
@@ -167,7 +167,7 @@ export async function dispatchForecastToAllSubscribers(
       recipientCount: subscribers.length,
       sentCount,
       status: 'sent',
-      message: `Dispatched 72-hour forecast to ${sentCount} subscriber(s).`,
+      message: `Dispatched 48-hour forecast to ${sentCount} subscriber(s).`,
     });
   }
 

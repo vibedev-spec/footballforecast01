@@ -46,12 +46,9 @@ interface PreviewResponse {
 
 export const NewsletterView: React.FC = () => {
   const [email, setEmail] = useState('');
-  const [selectedCompetitions, setSelectedCompetitions] = useState<CompetitionId[]>([
-    'premier-league',
-    'bundesliga-1',
-    'la-liga',
-    'champions-league',
-  ]);
+  const [selectedCompetitions, setSelectedCompetitions] = useState<CompetitionId[]>(() =>
+    COMPETITIONS.map((c) => c.id)
+  );
   const [sendImmediate, setSendImmediate] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [signupFeedback, setSignupFeedback] = useState<{
@@ -227,7 +224,7 @@ export const NewsletterView: React.FC = () => {
             {status ? `${status.subscriberCount} active subscriber(s)` : 'Syncing status'}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 mt-1">
-            Daily 72-Hour Email Forecast &amp; Newsletter
+            Daily 48-Hour Email Forecast &amp; Newsletter
           </h1>
         </div>
         {status && (
@@ -261,7 +258,7 @@ export const NewsletterView: React.FC = () => {
                 Subscribe for Daily 07:00 AM CET Forecasts
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Receive a concise statistical report every morning covering all fixtures over the next 72 hours.
+                Receive a concise statistical report every morning covering all fixtures over the next 48 hours.
               </p>
             </div>
 
@@ -321,7 +318,7 @@ export const NewsletterView: React.FC = () => {
                   className="mt-0.5 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
                 />
                 <span>
-                  Send today’s 72-hour forecast digest immediately after signup
+                  Send today’s 48-hour forecast digest immediately after signup
                 </span>
               </label>
 
@@ -417,7 +414,7 @@ export const NewsletterView: React.FC = () => {
                   <span>
                     {isSendingBroadcast
                       ? 'Dispatching...'
-                      : `Send 72h Forecast to ${status?.subscriberCount ?? 0} Subscriber(s) Now`}
+                      : `Send 48h Forecast to ${status?.subscriberCount ?? 0} Subscriber(s) Now`}
                   </span>
                 </button>
                 {broadcastFeedback && (
@@ -460,23 +457,23 @@ export const NewsletterView: React.FC = () => {
         <div className="lg:col-span-7 bg-white border border-slate-200 rounded-lg p-6 space-y-5">
           <div className="border-b border-slate-100 pb-4">
             <div className="text-xs text-slate-500">
-              Email Digest Preview · {preview?.totalFixtures ?? 0} Matches in Next 72 Hours
+              Email Digest Preview · {preview?.totalFixtures ?? 0} Matches in Next 48 Hours
             </div>
             <h2 className="text-base font-semibold text-slate-900 mt-1">
-              {preview?.subject ?? 'Loading 72-Hour Forecast Digest...'}
+              {preview?.subject ?? 'Loading 48-Hour Forecast Digest...'}
             </h2>
           </div>
 
           {isLoadingPreview || !preview ? (
             <div className="py-12 text-center text-sm text-slate-500">
-              Building 72-hour statistical digest...
+              Building 48-hour statistical digest...
             </div>
           ) : (
             <div className="space-y-6">
               {/* Top Highlights */}
               <div className="space-y-2">
                 <h3 className="text-xs font-semibold text-slate-700">
-                  Key Quantitative Signals (Next 72h)
+                  Key Quantitative Signals (Next 48h)
                 </h3>
                 <div className="divide-y divide-slate-100 border border-slate-200 rounded-md">
                   {preview.highlights.map((h) => (

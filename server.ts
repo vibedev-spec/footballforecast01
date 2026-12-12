@@ -3,7 +3,8 @@ import crypto from 'crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import cron from 'node-cron';
 import path from 'path';
-import { build72HourDigest, formatCetNow } from './src/server/digest.ts';
+import { build48HourDigestAsync, formatCetNow } from './src/server/digest.ts';
+import { getFixturesForNext2Days } from './src/server/liveFixtures.ts';
 import {
   dispatchForecastToAllSubscribers,
   isSmtpConfigured,
@@ -130,6 +131,36 @@ async function startServer() {
     { timezone: 'Europe/Berlin' }
   );
 
+  app.get('/api/fixtures', async (req, res) => {
+    const rawComp =
+      typeof req.query.competition === 'string'
+        ? req.query.competition
+        : 'premier-league';
+    const [comp] = sanitizeCompetitions([rawComp]);
+    try {
+      const data = await getFixturesForNext2Days(comp, false);
+      res.json(data);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to load fixtures.';
+      res.status(502).json({ error: msg });
+    }
+  });
+
+  app.post('/api/fixtures/refresh', async (req, res) => {
+    const body = (req.body ?? {}) as { competitionId?: unknown };
+    const [comp] = sanitizeCompetitions(
+      typeof body.competitionId === 'string' ? [body.competitionId] : undefined
+    );
+    try {
+      const data = await getFixturesForNext2Days(comp, true);
+      res.json(data);
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Live schedule refresh failed.';
+      res.status(502).json({ error: msg });
+    }
+  });
+
   app.get('/api/newsletter/status', (_req, res) => {
     res.json({
       subscriberCount: getSubscriberCount(),
@@ -142,13 +173,13 @@ async function startServer() {
     });
   });
 
-  app.get('/api/newsletter/preview', (req, res) => {
+  app.get('/api/newsletter/preview', async (req, res) => {
     const rawComp =
       typeof req.query.competitions === 'string'
         ? req.query.competitions.split(',')
         : undefined;
     const competitions = sanitizeCompetitions(rawComp);
-    const digest = build72HourDigest(competitions);
+    const digest = await build48HourDigestAsync(competitions);
     res.json({
       generatedAtISO: digest.generatedAtISO,
       cetDateLabel: digest.cetDateLabel,
@@ -198,7 +229,7 @@ async function startServer() {
           attempted: true,
           ok: result.ok,
           message: result.ok
-            ? 'Today’s 72-hour forecast was sent to your inbox.'
+            ? 'Today’s 48-hour forecast was sent to your inbox.'
             : `Subscription saved, but immediate email delivery returned: ${result.error}`,
         };
       } else {
@@ -226,11 +257,11 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.status(removed ? 200 : 404).send(`<!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><title>PitchLedger Newsletter</title></head>
+  <head><meta charset="utf-8"><title>ScoreForecast Newsletter</title></head>
   <body style="font-family:system-ui,sans-serif;background:#f8fafc;color:#0f172a;padding:48px 16px;">
     <div style="max-width:460px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:24px;">
       <h1 style="margin:0 0 8px 0;font-size:18px;">${
-        removed ? 'Unsubscribed from PitchLedger' : 'Subscription Not Found'
+        removed ? 'Unsubscribed from ScoreForecast' : 'Subscription Not Found'
       }</h1>
       <p style="margin:0;font-size:14px;color:#475569;">${
         removed
@@ -295,7 +326,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`PitchLedger server listening on port ${PORT}`);
+    console.log(`ScoreForecast server listening on port ${PORT}`);
   });
 }
 
