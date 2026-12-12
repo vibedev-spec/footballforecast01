@@ -1,0 +1,8 @@
+{
+  "name": "PitchLedger",
+  "description": "Multi-season football betting statistics, historical team trends, comparison charts, 3-day fixture probability analysis, and PDF reports for Premier League, Bundesliga 1, La Liga, and Champions League.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
